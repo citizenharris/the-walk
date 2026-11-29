@@ -36,7 +36,7 @@ Notes are optional and don't appear unless you add one. Put this inside a stop's
 
 ### Swapping in your own photos
 
-Replace `images/<stop-id>.jpg` with your own photo, landscape and about 1200 px wide, then delete that stop's entry from
+Replace `images/<stop-id>.jpg` with your own photo, landscape and about 1200px wide, then delete that stop's entry from
 `images/credits.json` so it no longer carries a Commons credit. To resize a photo:
 
 ```sh
