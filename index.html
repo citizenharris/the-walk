@@ -39,7 +39,17 @@
   </head>
   <body class="layout-sheet">
     <header class="topbar">
-      <h1>The Walk</h1>
+      <h1 class="sr-only">The Walk</h1>
+      <div class="walk-switch">
+        <button id="walk-button" type="button" aria-expanded="false" aria-controls="walk-menu">
+          <span class="wb-kicker" aria-hidden="true">The Walk</span>
+          <span class="wb-row"><span class="wb-name"></span><span class="wb-pints"></span><span class="wb-caret" aria-hidden="true">▾</span></span>
+        </button>
+        <div id="walk-menu" hidden>
+          <nav class="walk-picker" data-i18n-aria="chooseWalk"></nav>
+          <button type="button" class="quiz-launch" data-i18n="quizLaunch"></button>
+        </div>
+      </div>
       <div class="tools">
         <button id="gps" class="tool" type="button" aria-pressed="false" data-i18n-aria="gpsOn">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v4M12 18v4M2 12h4M18 12h4" /><circle cx="12" cy="12" r="8" /></svg>
@@ -73,25 +83,50 @@
             <span class="badge" aria-hidden="true">★</span>
             <div>
               <h2>The Walk</h2>
+              <span class="intro-pints"></span>
               <p class="step"><span data-fill="distance"></span> · <span data-fill="duration"></span></p>
             </div>
           </header>
           <div class="page-body">
             <p class="lede" lang="en">
-              This is the walk we take everyone who comes to stay. It follows the south bank of the Thames from Vauxhall to St Katharine Docks, past most
-              of the London you know from postcards, and it ends with a drink at the Dickens Inn.
+              This is the walk we take everyone who comes to stay.
+              <span data-start="vauxhall">It starts at Vauxhall and follows the south bank of the Thames, past most of the London you know from postcards,</span>
+              <span data-start="green-park">It starts in Green Park, goes past Buckingham Palace, through St James's Park to Trafalgar Square and down Whitehall past Downing Street, then crosses Westminster Bridge and follows the south bank of the Thames,</span>
+              <span data-end="docks">and ends with a drink at the Dickens Inn in St Katharine Docks.</span>
+              <span data-end="shoreditch">and crosses back at Tower Bridge to head north through Spitalfields and Brick Lane, ending with dinner in Shoreditch.</span>
             </p>
-            <p class="lede" lang="it">Questa è la passeggiata che facciamo con tutti quelli che vengono a trovarci. Segue la riva sud del Tamigi da Vauxhall fino a St Katharine Docks, passando davanti a quasi tutta la Londra delle cartoline, e finisce con un drink al Dickens Inn.</p>
+            <p class="lede" lang="it">
+              Questa è la passeggiata che facciamo con tutti quelli che vengono a trovarci.
+              <span data-start="vauxhall">Parte da Vauxhall e segue la riva sud del Tamigi, passando davanti a quasi tutta la Londra delle cartoline,</span>
+              <span data-start="green-park">Parte da Green Park, passa davanti a Buckingham Palace, attraversa St James's Park fino a Trafalgar Square e scende lungo Whitehall davanti a Downing Street, poi attraversa Westminster Bridge e segue la riva sud del Tamigi,</span>
+              <span data-end="docks">e finisce con un drink al Dickens Inn, a St Katharine Docks.</span>
+              <span data-end="shoreditch">e torna sull'altra sponda a Tower Bridge per salire verso Spitalfields e Brick Lane, e finire con una cena a Shoreditch.</span>
+            </p>
             <p lang="en">
               Move from stop to stop and the map follows you along the route. The solid red line shows how far you've come. The dotted spur near the
               London Eye is an optional detour.
             </p>
             <p lang="it">Passa da una tappa all'altra e la mappa ti segue lungo il percorso. La linea rossa piena mostra quanta strada hai fatto. La diramazione tratteggiata vicino al London Eye è una deviazione facoltativa.</p>
             <h3><span lang="en">Getting there</span><span lang="it">Come arrivare</span></h3>
-            <p lang="en">
+            <p lang="en" data-start="green-park">
+              Start at Green Park station (Jubilee, Piccadilly and Victoria lines). Follow the signs for Green Park itself and you come up on the edge
+              of the park.
+            </p>
+            <p lang="it" data-start="green-park">Si parte dalla stazione di Green Park (linee Jubilee, Piccadilly e Victoria della metropolitana). Segui le indicazioni per Green Park e uscirai proprio ai margini del parco.</p>
+            <p lang="en" data-start="vauxhall">
               Start at Vauxhall station (Victoria line, or trains from Waterloo). Head for the river and the big green building by Vauxhall Bridge.
             </p>
-            <p lang="it">Si parte dalla stazione di Vauxhall (linea Victoria della metropolitana, o treni da Waterloo). Dirigiti verso il fiume e il grande edificio verde accanto a Vauxhall Bridge.</p>
+            <p lang="it" data-start="vauxhall">Si parte dalla stazione di Vauxhall (linea Victoria della metropolitana, o treni da Waterloo). Dirigiti verso il fiume e il grande edificio verde accanto a Vauxhall Bridge.</p>
+            <div class="tip" data-if="company:family">
+              <h3 data-i18n="yourTip"></h3>
+              <p lang="en">With children: there are free toilets at the Southbank Centre, Tate Modern and Borough Market, and the step-free notes are highlighted along the way.</p>
+              <p lang="it">Con i bambini: ci sono bagni gratuiti al Southbank Centre, alla Tate Modern e a Borough Market, e lungo il percorso le indicazioni senza gradini sono evidenziate.</p>
+            </div>
+            <div class="tip" data-if="rain:carry-on">
+              <h3 data-i18n="yourTip"></h3>
+              <p lang="en">Respect. Pack a waterproof anyway: the wind off the river turns a shower sideways.</p>
+              <p lang="it">Rispetto. Porta comunque un impermeabile: il vento del fiume trasforma un acquazzone in pioggia orizzontale.</p>
+            </div>
             <h3><span lang="en">Before you go</span><span lang="it">Prima di partire</span></h3>
             <p lang="en">
               Wear comfortable shoes. It's nearly all flat, but it's a long way, and it's always windier by the river. Borough Market is our lunch stop
@@ -101,8 +136,8 @@
           </div>
         </section>
 
-        <section class="page" data-kind="stop" id="vauxhall" data-label="0" data-lat="51.4872" data-lng="-0.1236">
-          <header class="page-head"><span class="badge" aria-hidden="true">0</span><div><h2>Vauxhall</h2><p class="step"></p></div></header>
+        <section class="page" data-kind="stop" data-start="vauxhall" id="vauxhall" data-tags="history" data-lat="51.4872" data-lng="-0.1236">
+          <header class="page-head"><span class="badge" aria-hidden="true"></span><div><h2>Vauxhall</h2><p class="step"></p></div></header>
           <div class="page-body">
             <figure class="photo" data-photo="vauxhall">
               <img src="images/vauxhall.jpg" loading="lazy" width="1200" height="800" data-alt-en="The green and cream MI6 building beside the Thames at Vauxhall" data-alt-it="L'edificio verde e crema dell'MI6 sul Tamigi a Vauxhall" />
@@ -126,9 +161,9 @@
           </div>
         </section>
 
-        <section class="page" data-kind="stop" id="covid-wall" data-label="1" data-lat="51.4985" data-lng="-0.1203">
+        <section class="page" data-kind="stop" data-start="vauxhall" id="covid-wall" data-tags="history" data-lat="51.4985" data-lng="-0.1203">
           <header class="page-head">
-            <span class="badge" aria-hidden="true">1</span>
+            <span class="badge" aria-hidden="true"></span>
             <div><h2><span lang="en">Covid Memorial Wall</span><span lang="it">Il muro della memoria del Covid</span></h2><p class="step"></p></div>
           </header>
           <div class="page-body">
@@ -153,9 +188,142 @@
           </div>
         </section>
 
-        <section class="page" data-kind="stop" id="parliament" data-label="2" data-lat="51.5006" data-lng="-0.1203">
+        <section class="page" data-kind="stop" data-start="green-park" id="green-park" data-tags="views" data-lat="51.5065" data-lng="-0.1427">
+          <header class="page-head"><span class="badge" aria-hidden="true"></span><div><h2>Green Park</h2><p class="step"></p></div></header>
+          <div class="page-body">
+            <p lang="en">
+              Charles II made this a royal park in the 1660s, and it's still one of London's eight Royal Parks. It's nearly all grass and old plane
+              trees, with no flowerbeds at all. The story goes that Charles picked flowers here for another woman, and his wife, Catherine of
+              Braganza, had every flower in the park pulled up.
+            </p>
+            <p lang="it">Carlo II ne fece un parco reale negli anni Sessanta del Seicento, e ancora oggi è uno degli otto Royal Parks di Londra. È quasi tutto prato e vecchi platani, senza nemmeno un'aiuola. Si racconta che Carlo vi raccogliesse fiori per un'altra donna, e che sua moglie, Caterina di Braganza, abbia fatto strappare tutti i fiori del parco.</p>
+            <h3 data-i18n="lookFor"></h3>
+            <p lang="en">
+              The Canada Memorial near the gate at the bottom of the park: a slab of red granite with water running over it and bronze maple leaves
+              set into the stone, for the Canadians who served in the two world wars.
+            </p>
+            <p lang="it">Il Canada Memorial vicino al cancello in fondo al parco: una lastra di granito rosso su cui scorre l'acqua, con foglie d'acero in bronzo incastonate nella pietra, in ricordo dei canadesi che combatterono nelle due guerre mondiali.</p>
+          </div>
+        </section>
+
+        <section class="page" data-kind="stop" data-start="green-park" id="buckingham-palace" data-tags="history" data-lat="51.50155" data-lng="-0.14125">
+          <header class="page-head"><span class="badge" aria-hidden="true"></span><div><h2>Buckingham Palace</h2><p class="step"></p></div></header>
+          <div class="page-body">
+            <p lang="en">
+              It started as Buckingham House, a town house built for the Duke of Buckingham in 1703. George III bought it for Queen Charlotte in
+              1761, and Queen Victoria was the first monarch to live here, from 1837. The front you see, with the famous balcony, was refaced in
+              Portland stone in 1913.
+            </p>
+            <p lang="it">Nacque come Buckingham House, una residenza di città costruita per il duca di Buckingham nel 1703. Giorgio III la comprò per la regina Carlotta nel 1761, e la regina Vittoria fu la prima sovrana a viverci, dal 1837. La facciata che vedi, con il famoso balcone, fu rivestita di pietra di Portland nel 1913.</p>
+            <h3 data-i18n="lookFor"></h3>
+            <p lang="en">
+              The flag on the roof. If it's the Royal Standard, the King is at home. If it's the Union Flag, he isn't. Then look at the gold
+              Winged Victory on top of the Victoria Memorial, in the middle of the roundabout.
+            </p>
+            <p lang="it">La bandiera sul tetto. Se è il Royal Standard, il re è in casa. Se è la Union Jack, non c'è. Poi guarda la Vittoria alata dorata in cima al Victoria Memorial, al centro della rotonda.</p>
+            <div class="tip" data-if="guard">
+              <h3 data-i18n="yourTip"></h3>
+              <p lang="en">Perfect timing: you'll reach the Palace around 11:00, just as the Changing of the Guard starts in the forecourt on the days it happens. Get as close to the railings as you can. Check the Household Division's calendar the night before.</p>
+              <p lang="it">Tempismo perfetto: arriverai al Palazzo verso le 11:00, proprio quando inizia il Cambio della Guardia nel cortile, nei giorni in cui si svolge. Avvicinati il più possibile alle inferriate. Controlla il calendario della Household Division la sera prima.</p>
+            </div>
+            <p class="practical">
+              <a href="https://www.rct.uk/visit/buckingham-palace" target="_blank" rel="noopener" data-i18n="officialSite"></a> ·
+              <span lang="en">State Rooms open in summer, tickets needed</span><span lang="it">Sale di Stato aperte d'estate, biglietto necessario</span>
+            </p>
+          </div>
+        </section>
+
+        <section class="page" data-kind="stop" data-start="green-park" id="st-jamess-park" data-tags="history views" data-lat="51.5023" data-lng="-0.1352">
+          <header class="page-head"><span class="badge" aria-hidden="true"></span><div><h2>St James's Park</h2><p class="step"></p></div></header>
+          <div class="page-body">
+            <p lang="en">
+              The oldest of the Royal Parks. Henry VIII bought the land in 1532 for deer hunting, Charles II dug a long canal through it, and John
+              Nash turned that into the lake you see now in the 1820s. The pelicans have been here since 1664, when the Russian ambassador gave the
+              first ones to Charles II.
+            </p>
+            <p lang="it">È il più antico dei Royal Parks. Enrico VIII comprò il terreno nel 1532 per cacciare i cervi, Carlo II vi fece scavare un lungo canale, e John Nash lo trasformò nel lago che vedi oggi negli anni Venti dell'Ottocento. I pellicani sono qui dal 1664, quando l'ambasciatore russo regalò i primi a Carlo II.</p>
+            <h3 data-i18n="lookFor"></h3>
+            <p lang="en">
+              Stop in the middle of the Blue Bridge. Look one way and you see Buckingham Palace. Turn round and you see the roofs of Whitehall, with
+              the London Eye behind them.
+            </p>
+            <p lang="it">Fermati a metà del Blue Bridge. Da una parte vedi Buckingham Palace. Girati e vedi i tetti di Whitehall, con il London Eye alle spalle.</p>
+            <div class="across">
+              <h3 data-i18n="across"></h3>
+              <ul>
+                <li data-name="Horse Guards" data-lat="51.50475" data-lng="-0.12795">
+                  <strong>Horse Guards</strong> <span lang="en">The parade ground at the end of the park, where Trooping the Colour is held each June for the King's official birthday.</span><span lang="it">La piazza d'armi in fondo al parco, dove ogni giugno si tiene il Trooping the Colour per il compleanno ufficiale del re.</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section class="page" data-kind="stop" data-start="green-park" id="trafalgar-square" data-tags="history art" data-lat="51.5078" data-lng="-0.1281">
+          <header class="page-head"><span class="badge" aria-hidden="true"></span><div><h2>Trafalgar Square</h2><p class="step"></p></div></header>
+          <div class="page-body">
+            <p lang="en">
+              Named after Nelson's victory over the French and Spanish fleets in 1805, and laid out in the 1840s. Nelson stands on top of the column,
+              more than 50 metres up. The four bronze lions at its foot were added in 1867. Behind them is the National Gallery, which is free.
+            </p>
+            <p lang="it">Prende il nome dalla vittoria di Nelson sulle flotte francese e spagnola nel 1805, ed è stata realizzata negli anni Quaranta dell'Ottocento. Nelson sta in cima alla colonna, a più di 50 metri d'altezza. I quattro leoni di bronzo ai suoi piedi furono aggiunti nel 1867. Dietro di loro c'è la National Gallery, a ingresso gratuito.</p>
+            <h3 data-i18n="lookFor"></h3>
+            <p lang="en">
+              The Fourth Plinth, in the north-west corner. It was meant for a statue on horseback, but the money ran out, so it stood empty for 150
+              years. Now it shows a new artwork every couple of years.
+            </p>
+            <p lang="it">Il Quarto Plinto, nell'angolo nord-ovest. Doveva ospitare una statua equestre, ma i soldi finirono e rimase vuoto per 150 anni. Ora ospita una nuova opera d'arte ogni paio d'anni.</p>
+            <div class="tip" data-if="rain:gallery">
+              <h3 data-i18n="yourTip"></h3>
+              <p lang="en">If it's pouring, the National Gallery is right behind the lions, and it's free. Van Gogh's Sunflowers is in there somewhere.</p>
+              <p lang="it">Se piove a dirotto, la National Gallery è proprio dietro i leoni, ed è gratuita. Lì dentro da qualche parte ci sono i Girasoli di Van Gogh.</p>
+            </div>
+            <div class="tip" data-if="sidekick:pigeon">
+              <h3 data-i18n="yourTip"></h3>
+              <p lang="en">Your pigeon remembers when you could buy birdseed here. Feeding them has been banned since 2003, and a hawk now patrols the square.</p>
+              <p lang="it">Il tuo piccione ricorda quando qui si poteva comprare il mangime. Dar loro da mangiare è vietato dal 2003, e ora un falco pattuglia la piazza.</p>
+            </div>
+            <div class="across">
+              <h3 data-i18n="across"></h3>
+              <ul>
+                <li data-name="Big Ben" data-lat="51.50069" data-lng="-0.12457">
+                  <strong>Big Ben</strong> <span lang="en">From the south side of the square you can see it at the far end of Whitehall. That's where we're heading.</span><span lang="it">Dal lato sud della piazza lo vedi in fondo a Whitehall. È lì che stiamo andando.</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section class="page" data-kind="stop" data-start="green-park" id="downing-street" data-tags="history" data-lat="51.50335" data-lng="-0.12655">
           <header class="page-head">
-            <span class="badge" aria-hidden="true">2</span>
+            <span class="badge" aria-hidden="true"></span>
+            <div><h2><span lang="en">10 Downing Street</span><span lang="it">Il numero 10 di Downing Street</span></h2><p class="step"></p></div>
+          </header>
+          <div class="page-body">
+            <p lang="en">
+              Home and office of the Prime Minister since Robert Walpole moved in in 1735. From the outside it looks like an ordinary terraced house,
+              but behind the door there are about a hundred rooms. The street has been closed off with gates since 1989, so this is as close as you
+              can get.
+            </p>
+            <p lang="it">Casa e ufficio del Primo Ministro da quando vi si trasferì Robert Walpole nel 1735. Da fuori sembra una normale casa a schiera, ma dietro la porta ci sono circa cento stanze. Dal 1989 la strada è chiusa da cancelli, quindi più vicino di così non si può arrivare.</p>
+            <h3 data-i18n="lookFor"></h3>
+            <p lang="en">
+              The black door through the railings. It has no keyhole and can only be opened from inside. If you're lucky, Larry the cat, Chief Mouser
+              to the Cabinet Office since 2011, is sitting on the step.
+            </p>
+            <p lang="it">La porta nera, oltre le inferriate. Non ha la serratura e si può aprire solo da dentro. Se sei fortunato, sul gradino c'è Larry, il gatto «Chief Mouser» del Cabinet Office dal 2011.</p>
+            <h3><span lang="en">On the way</span><span lang="it">Lungo la strada</span></h3>
+            <p lang="en">
+              Halfway down Whitehall, two mounted soldiers of the King's Life Guard sit in the arches at Horse Guards. Just past Downing Street is the
+              Cenotaph, the national war memorial.
+            </p>
+            <p lang="it">A metà di Whitehall, due soldati a cavallo della guardia del re stanno sotto gli archi di Horse Guards. Subito dopo Downing Street c'è il Cenotaph, il monumento nazionale ai caduti.</p>
+          </div>
+        </section>
+
+        <section class="page" data-kind="stop" id="parliament" data-tags="history views" data-lat="51.5006" data-lng="-0.1203">
+          <header class="page-head">
+            <span class="badge" aria-hidden="true"></span>
             <div><h2><span lang="en">Big Ben &amp; Parliament</span><span lang="it">Big Ben e il Parlamento</span></h2><p class="step"></p></div>
           </header>
           <div class="page-body">
@@ -170,23 +338,27 @@
             <p lang="it">Dall'altra parte del fiume c'è il Palazzo di Westminster, sede delle due Camere del Parlamento. Quasi tutto fu ricostruito da Charles Barry e Augustus Pugin dopo un incendio nel 1834. «Big Ben» in realtà è il nome della grande campana. La torre dell'orologio si chiama Elizabeth Tower dal 2012.</p>
             <h3 data-i18n="lookFor"></h3>
             <p lang="en">
-              Walk a few steps onto Westminster Bridge for the classic photo. The bridge is painted green, said to match the benches in the House of
-              Commons. Lambeth Bridge, behind you, is red, like the House of Lords.
+              The classic photo is from Westminster Bridge. The bridge is painted green, said to match the benches in the House of Commons. Lambeth
+              Bridge, upriver, is red, like the House of Lords.
             </p>
-            <p lang="it">Fai qualche passo su Westminster Bridge per la foto classica. Il ponte è verde, si dice come i banchi della Camera dei Comuni. Lambeth Bridge, alle tue spalle, è rosso, come la Camera dei Lord.</p>
+            <p lang="it">La foto classica si fa da Westminster Bridge. Il ponte è verde, si dice come i banchi della Camera dei Comuni. Lambeth Bridge, più a monte, è rosso, come la Camera dei Lord.</p>
             <div class="across">
               <h3 data-i18n="across"></h3>
               <ul>
                 <li data-name="Big Ben" data-lat="51.50069" data-lng="-0.12457">
                   <strong>Big Ben</strong> <span lang="en">The bell inside the Elizabeth Tower. It has struck the hours since 1859.</span><span lang="it">La campana dentro la Elizabeth Tower. Batte le ore dal 1859.</span>
                 </li>
+                <li data-name="Covid Memorial Wall" data-lat="51.4985" data-lng="-0.1203">
+                  <strong><span lang="en">Covid Memorial Wall</span><span lang="it">Il muro della memoria del Covid</span></strong>
+                  <span lang="en">Look upriver along this bank. The wall covered in red hearts runs for 500 metres from the foot of the bridge, one heart for each person in the UK who died of Covid-19.</span><span lang="it">Guarda a monte lungo questa sponda. Il muro coperto di cuori rossi corre per 500 metri dai piedi del ponte, un cuore per ogni persona morta di Covid-19 nel Regno Unito.</span>
+                </li>
               </ul>
             </div>
           </div>
         </section>
 
-        <section class="page" data-kind="stop" id="london-eye" data-label="3" data-lat="51.5033" data-lng="-0.1196">
-          <header class="page-head"><span class="badge" aria-hidden="true">3</span><div><h2>London Eye</h2><p class="step"></p></div></header>
+        <section class="page" data-kind="stop" id="london-eye" data-tags="views" data-lat="51.5033" data-lng="-0.1196">
+          <header class="page-head"><span class="badge" aria-hidden="true"></span><div><h2>London Eye</h2><p class="step"></p></div></header>
           <div class="page-body">
             <figure class="photo" data-photo="london-eye">
               <img src="images/london-eye.jpg" loading="lazy" width="1200" height="800" data-alt-en="The London Eye wheel on the South Bank" data-alt-it="La ruota del London Eye sulla South Bank" />
@@ -206,9 +378,9 @@
           </div>
         </section>
 
-        <section class="page" data-kind="detour" id="leake-street" data-label="3a" data-lat="51.50135" data-lng="-0.11474">
+        <section class="page" data-kind="detour" id="leake-street" data-tags="street art" data-lat="51.50135" data-lng="-0.11474">
           <header class="page-head">
-            <span class="badge" aria-hidden="true">3a</span>
+            <span class="badge" aria-hidden="true"></span>
             <div><h2><span lang="en">Leake Street tunnel</span><span lang="it">Il tunnel di Leake Street</span></h2><p class="step"></p></div>
           </header>
           <div class="page-body">
@@ -226,9 +398,9 @@
           </div>
         </section>
 
-        <section class="page" data-kind="stop" id="southbank" data-label="4" data-lat="51.5070" data-lng="-0.1163">
+        <section class="page" data-kind="stop" id="southbank" data-tags="art food" data-lat="51.5070" data-lng="-0.1163">
           <header class="page-head">
-            <span class="badge" aria-hidden="true">4</span>
+            <span class="badge" aria-hidden="true"></span>
             <div><h2><span lang="en">Southbank Centre &amp; markets</span><span lang="it">Southbank Centre e mercati</span></h2><p class="step"></p></div>
           </header>
           <div class="page-body">
@@ -245,6 +417,16 @@
               and usually closes for a few weeks after Christmas.
             </p>
             <p lang="it">Sotto Waterloo Bridge c'è un mercato di libri usati tutti i giorni. Dietro la Festival Hall, il mercato del cibo è aperto dal venerdì alla domenica, e di solito chiude per qualche settimana dopo Natale.</p>
+            <div class="tip" data-if="company:solo">
+              <h3 data-i18n="yourTip"></h3>
+              <p lang="en">On your own? Buy a second-hand paperback from the stalls under Waterloo Bridge. It's the perfect lunch companion at Borough Market.</p>
+              <p lang="it">Da solo? Compra un tascabile usato dalle bancarelle sotto Waterloo Bridge. È il compagno perfetto per il pranzo a Borough Market.</p>
+            </div>
+            <div class="tip" data-if="sidekick:busker">
+              <h3 data-i18n="yourTip"></h3>
+              <p lang="en">Your busker says the riverside between the London Eye and the Southbank Centre is where London's street performers do their best work. Bring some change.</p>
+              <p lang="it">Il tuo artista di strada dice che il lungofiume tra il London Eye e il Southbank Centre è dove gli artisti di strada di Londra danno il meglio. Porta qualche moneta.</p>
+            </div>
             <h3 data-i18n="lookFor"></h3>
             <p lang="en">The tables of old maps and prints at the book market. They make good, cheap presents.</p>
             <p lang="it">I banchi di vecchie mappe e stampe al mercato dei libri. Sono regali belli ed economici.</p>
@@ -270,8 +452,8 @@
           </div>
         </section>
 
-        <section class="page" data-kind="stop" id="tate-modern" data-label="5" data-lat="51.5080" data-lng="-0.0995">
-          <header class="page-head"><span class="badge" aria-hidden="true">5</span><div><h2>Tate Modern</h2><p class="step"></p></div></header>
+        <section class="page" data-kind="stop" id="tate-modern" data-tags="art" data-lat="51.5080" data-lng="-0.0995">
+          <header class="page-head"><span class="badge" aria-hidden="true"></span><div><h2>Tate Modern</h2><p class="step"></p></div></header>
           <div class="page-body">
             <figure class="photo" data-photo="tate-modern">
               <img src="images/tate-modern.jpg" loading="lazy" width="1200" height="800" data-alt-en="Tate Modern, the former Bankside Power Station, with its tall chimney" data-alt-it="La Tate Modern, l'ex centrale elettrica di Bankside, con la sua alta ciminiera" />
@@ -287,6 +469,11 @@
               view over the river is worth it.
             </p>
             <p lang="it">La terrazza panoramica gratuita al livello 10 del Blavatnik Building, la torre di mattoni dalla forma ritorta sul retro. Se hai 20 minuti, la vista sul fiume ne vale la pena.</p>
+            <div class="tip" data-if="rain:gallery">
+              <h3 data-i18n="yourTip"></h3>
+              <p lang="en">Your rain shelter. The Turbine Hall alone is big enough to wait out a storm, and the main collection is free.</p>
+              <p lang="it">Il tuo rifugio dalla pioggia. Basta la Turbine Hall per aspettare che passi il temporale, e la collezione principale è gratuita.</p>
+            </div>
             <p class="practical">
               <a href="https://www.tate.org.uk/visit/tate-modern" target="_blank" rel="noopener" data-i18n="officialSite"></a> ·
               <span lang="en">free</span><span lang="it">gratuito</span> · <span class="checked" data-i18n="checked"></span>
@@ -294,9 +481,9 @@
           </div>
         </section>
 
-        <section class="page" data-kind="stop" id="millennium-bridge" data-label="6" data-lat="51.5086" data-lng="-0.0985">
+        <section class="page" data-kind="stop" id="millennium-bridge" data-tags="views" data-lat="51.5086" data-lng="-0.0985">
           <header class="page-head">
-            <span class="badge" aria-hidden="true">6</span>
+            <span class="badge" aria-hidden="true"></span>
             <div><h2><span lang="en">Millennium Bridge &amp; St Paul's</span><span lang="it">Millennium Bridge e St Paul's</span></h2><p class="step"></p></div>
           </header>
           <div class="page-body">
@@ -312,6 +499,11 @@
               At the far end is St Paul's Cathedral. Christopher Wren built it after the Great Fire of 1666, and it was declared complete in 1711.
             </p>
             <p lang="it">Dall'altra parte c'è la cattedrale di St Paul. Christopher Wren la costruì dopo il Grande Incendio del 1666, e fu dichiarata completata nel 1711.</p>
+            <div class="tip" data-if="company:couple">
+              <h3 data-i18n="yourTip"></h3>
+              <p lang="en">Stop halfway across for the photo of the two of you: St Paul's behind, the Thames below. Everyone does it, and it still works.</p>
+              <p lang="it">Fermatevi a metà del ponte per la foto di coppia: St Paul's alle spalle, il Tamigi sotto. Lo fanno tutti, ma funziona sempre.</p>
+            </div>
             <h3 data-i18n="lookFor"></h3>
             <p lang="en">
               The view from the middle of the bridge, which lines up with the dome of St Paul's. Harry Potter fans may recognise the bridge: Death Eaters
@@ -333,9 +525,9 @@
           </div>
         </section>
 
-        <section class="page" data-kind="stop" id="globe" data-label="7" data-lat="51.5083" data-lng="-0.0970">
+        <section class="page" data-kind="stop" id="globe" data-tags="art history" data-lat="51.5083" data-lng="-0.0970">
           <header class="page-head">
-            <span class="badge" aria-hidden="true">7</span>
+            <span class="badge" aria-hidden="true"></span>
             <div><h2><span lang="en">Shakespeare's Globe</span><span lang="it">Il Globe di Shakespeare</span></h2><p class="step"></p></div>
           </header>
           <div class="page-body">
@@ -361,8 +553,8 @@
           </div>
         </section>
 
-        <section class="page" data-kind="stop" id="golden-hinde" data-label="8" data-lat="51.5070" data-lng="-0.0903">
-          <header class="page-head"><span class="badge" aria-hidden="true">8</span><div><h2>Golden Hinde</h2><p class="step"></p></div></header>
+        <section class="page" data-kind="stop" id="golden-hinde" data-tags="history" data-lat="51.5070" data-lng="-0.0903">
+          <header class="page-head"><span class="badge" aria-hidden="true"></span><div><h2>Golden Hinde</h2><p class="step"></p></div></header>
           <div class="page-body">
             <figure class="photo" data-photo="golden-hinde">
               <img src="images/golden-hinde.jpg" loading="lazy" width="1200" height="800" data-alt-en="The Golden Hinde, a replica Tudor galleon, in its small dock" data-alt-it="Il Golden Hinde, replica di un galeone dell'epoca Tudor, nel suo piccolo bacino" />
@@ -384,9 +576,9 @@
           </div>
         </section>
 
-        <section class="page" data-kind="stop" id="southwark-cathedral" data-label="9" data-lat="51.5060" data-lng="-0.0898">
+        <section class="page" data-kind="stop" id="southwark-cathedral" data-tags="history" data-lat="51.5060" data-lng="-0.0898">
           <header class="page-head">
-            <span class="badge" aria-hidden="true">9</span>
+            <span class="badge" aria-hidden="true"></span>
             <div><h2><span lang="en">Southwark Cathedral</span><span lang="it">La cattedrale di Southwark</span></h2><p class="step"></p></div>
           </header>
           <div class="page-body">
@@ -410,9 +602,9 @@
           </div>
         </section>
 
-        <section class="page" data-kind="stop" id="borough-market" data-label="10" data-lat="51.5054" data-lng="-0.0907">
+        <section class="page" data-kind="stop" id="borough-market" data-tags="food" data-lat="51.5054" data-lng="-0.0907">
           <header class="page-head">
-            <span class="badge" aria-hidden="true">10</span>
+            <span class="badge" aria-hidden="true"></span>
             <div><h2><span lang="en">Borough Market · lunch</span><span lang="it">Borough Market · pranzo</span></h2><p class="step"></p></div>
           </header>
           <div class="page-body">
@@ -426,6 +618,31 @@
             <p lang="it">La nostra tappa per il pranzo. A questa estremità del London Bridge c'è un mercato da secoli (il mercato dice dal 1014), e in questo punto dal 1756. Oggi è il mercato alimentare più famoso di Londra.</p>
             <p lang="en">Go hungry, and walk all the way round before you choose. Queues are part of the experience.</p>
             <p lang="it">Arriva affamato e fai tutto il giro prima di scegliere. Le code fanno parte dell'esperienza.</p>
+            <div class="tip" data-if="lunch:cheese">
+              <h3 data-i18n="yourTip"></h3>
+              <p lang="en">Head for Kappacasein's toasted cheese sandwiches, then pick up something to take home from Neal's Yard Dairy round the corner.</p>
+              <p lang="it">Vai da Kappacasein per i toast al formaggio, poi prendi qualcosa da portare a casa da Neal's Yard Dairy, dietro l'angolo.</p>
+            </div>
+            <div class="tip" data-if="lunch:meat">
+              <h3 data-i18n="yourTip"></h3>
+              <p lang="en">The Brindisa chorizo roll by the Stoney Street entrance is a classic. Expect a queue, and expect it to be worth it.</p>
+              <p lang="it">Il panino al chorizo di Brindisa, vicino all'ingresso di Stoney Street, è un classico. Aspettati la coda, e aspettati che ne valga la pena.</p>
+            </div>
+            <div class="tip" data-if="lunch:sweet">
+              <h3 data-i18n="yourTip"></h3>
+              <p lang="en">Bread Ahead's custard doughnuts. Get two: you won't want to share.</p>
+              <p lang="it">Le ciambelle alla crema di Bread Ahead. Prendine due: non vorrai dividerle.</p>
+            </div>
+            <div class="tip" data-if="lunch:sniff">
+              <h3 data-i18n="yourTip"></h3>
+              <p lang="en">Do a full lap before you buy anything, and take the free samples. Then go back to whatever smelled best.</p>
+              <p lang="it">Fai un giro completo prima di comprare qualsiasi cosa, e assaggia i campioni gratuiti. Poi torna da quello che profumava di più.</p>
+            </div>
+            <div class="tip" data-if="rain:pub">
+              <h3 data-i18n="yourTip"></h3>
+              <p lang="en">If it's raining, the George Inn is a few minutes away on Borough High Street: London's last galleried coaching inn, with low ceilings and open fires.</p>
+              <p lang="it">Se piove, il George Inn è a pochi minuti su Borough High Street: l'ultima locanda di posta con ballatoi di Londra, con soffitti bassi e camini accesi.</p>
+            </div>
             <h3 data-i18n="lookFor"></h3>
             <p lang="en">The glass-and-iron portico on Stoney Street. It used to be part of the Royal Opera House in Covent Garden.</p>
             <p lang="it">Il portico in vetro e ferro su Stoney Street. Prima faceva parte della Royal Opera House di Covent Garden.</p>
@@ -438,8 +655,8 @@
           </div>
         </section>
 
-        <section class="page" data-kind="stop" id="london-bridge" data-label="11" data-lat="51.5066" data-lng="-0.0866">
-          <header class="page-head"><span class="badge" aria-hidden="true">11</span><div><h2>London Bridge</h2><p class="step"></p></div></header>
+        <section class="page" data-kind="stop" id="london-bridge" data-tags="history views" data-lat="51.5066" data-lng="-0.0866">
+          <header class="page-head"><span class="badge" aria-hidden="true"></span><div><h2>London Bridge</h2><p class="step"></p></div></header>
           <div class="page-body">
             <figure class="photo" data-photo="london-bridge">
               <img src="images/london-bridge.jpg" loading="lazy" width="1200" height="800" data-alt-en="The plain concrete London Bridge crossing the Thames" data-alt-it="Il semplice London Bridge in cemento sul Tamigi" />
@@ -468,8 +685,8 @@
           </div>
         </section>
 
-        <section class="page" data-kind="stop" id="hays-galleria" data-label="12" data-lat="51.5059" data-lng="-0.0838">
-          <header class="page-head"><span class="badge" aria-hidden="true">12</span><div><h2>Hay's Galleria</h2><p class="step"></p></div></header>
+        <section class="page" data-kind="stop" id="hays-galleria" data-tags="food" data-lat="51.5059" data-lng="-0.0838">
+          <header class="page-head"><span class="badge" aria-hidden="true"></span><div><h2>Hay's Galleria</h2><p class="step"></p></div></header>
           <div class="page-body">
             <figure class="photo" data-photo="hays-galleria">
               <img src="images/hays-galleria.jpg" loading="lazy" width="1200" height="800" data-alt-en="The glass-roofed arcade of Hay's Galleria with The Navigators sculpture" data-alt-it="La galleria coperta di Hay's Galleria con la scultura The Navigators" />
@@ -494,8 +711,8 @@
           </div>
         </section>
 
-        <section class="page" data-kind="stop" id="hms-belfast" data-label="13" data-lat="51.5058" data-lng="-0.0812">
-          <header class="page-head"><span class="badge" aria-hidden="true">13</span><div><h2>HMS Belfast</h2><p class="step"></p></div></header>
+        <section class="page" data-kind="stop" id="hms-belfast" data-tags="history" data-lat="51.5058" data-lng="-0.0812">
+          <header class="page-head"><span class="badge" aria-hidden="true"></span><div><h2>HMS Belfast</h2><p class="step"></p></div></header>
           <div class="page-body">
             <figure class="photo" data-photo="hms-belfast">
               <img src="images/hms-belfast.jpg" loading="lazy" width="1200" height="800" data-alt-en="The grey warship HMS Belfast moored on the Thames" data-alt-it="La nave da guerra grigia HMS Belfast ormeggiata sul Tamigi" />
@@ -515,9 +732,9 @@
           </div>
         </section>
 
-        <section class="page" data-kind="stop" id="city-view" data-label="14" data-lat="51.5048" data-lng="-0.0785">
+        <section class="page" data-kind="stop" id="city-view" data-tags="views" data-lat="51.5048" data-lng="-0.0785">
           <header class="page-head">
-            <span class="badge" aria-hidden="true">14</span>
+            <span class="badge" aria-hidden="true"></span>
             <div><h2><span lang="en">The view of the City</span><span lang="it">La vista sulla City</span></h2><p class="step"></p></div>
           </header>
           <div class="page-body">
@@ -529,6 +746,11 @@
               nicknames.
             </p>
             <p lang="it">Da qui si gode la vista migliore sulla City di Londra: l'antico «miglio quadrato», oggi pieno di banche e assicurazioni, sull'altra riva. Ogni grattacielo ha un soprannome.</p>
+            <div class="tip" data-if="sidekick:cabbie">
+              <h3 data-i18n="yourTip"></h3>
+              <p lang="en">Your cabbie would like you to know that every black-cab driver has passed the Knowledge: the 25,000 or so streets within six miles of Charing Cross, learned by heart.</p>
+              <p lang="it">Il tuo tassista vuole farti sapere che ogni tassista londinese ha superato la Knowledge: le circa 25.000 strade nel raggio di sei miglia da Charing Cross, imparate a memoria.</p>
+            </div>
             <h3 data-i18n="lookFor"></h3>
             <p lang="en">The Tower of London, low and grey among all the glass. It is almost a thousand years older than its neighbours.</p>
             <p lang="it">La Torre di Londra, bassa e grigia in mezzo a tutto quel vetro. È quasi mille anni più vecchia dei suoi vicini.</p>
@@ -553,8 +775,8 @@
           </div>
         </section>
 
-        <section class="page" data-kind="stop" id="tower-bridge" data-label="15" data-lat="51.5055" data-lng="-0.0754">
-          <header class="page-head"><span class="badge" aria-hidden="true">15</span><div><h2>Tower Bridge</h2><p class="step"></p></div></header>
+        <section class="page" data-kind="stop" id="tower-bridge" data-tags="views history" data-lat="51.5055" data-lng="-0.0754">
+          <header class="page-head"><span class="badge" aria-hidden="true"></span><div><h2>Tower Bridge</h2><p class="step"></p></div></header>
           <div class="page-body">
             <figure class="photo" data-photo="tower-bridge">
               <img src="images/tower-bridge.jpg" loading="lazy" width="1200" height="800" data-alt-en="Tower Bridge with its two stone towers and blue walkways" data-alt-it="Tower Bridge con le sue due torri di pietra e le passerelle azzurre" />
@@ -580,9 +802,9 @@
           </div>
         </section>
 
-        <section class="page" data-kind="stop" id="tower-of-london" data-label="16" data-lat="51.5078" data-lng="-0.0757">
+        <section class="page" data-kind="stop" id="tower-of-london" data-tags="history" data-lat="51.5078" data-lng="-0.0757">
           <header class="page-head">
-            <span class="badge" aria-hidden="true">16</span>
+            <span class="badge" aria-hidden="true"></span>
             <div><h2><span lang="en">Tower of London</span><span lang="it">La Torre di Londra</span></h2><p class="step"></p></div>
           </header>
           <div class="page-body">
@@ -600,6 +822,11 @@
               kept, plus a spare.
             </p>
             <p lang="it">La Traitors' Gate, la «porta dei traditori», l'ingresso dal fiume. E i corvi: la leggenda dice che se se ne andranno il regno cadrà, perciò se ne tengono almeno sei, più uno di riserva.</p>
+            <div class="tip" data-if="sidekick:beefeater">
+              <h3 data-i18n="yourTip"></h3>
+              <p lang="en">Your Beefeater insists: take the Yeoman Warder tour. It's included in a Tower ticket, and they tell the gory bits best.</p>
+              <p lang="it">Il tuo Beefeater insiste: fai il giro con uno Yeoman Warder. È incluso nel biglietto della Torre, e le parti più macabre le raccontano loro meglio di tutti.</p>
+            </div>
             <p class="practical">
               <a href="https://www.hrp.org.uk/tower-of-london/" target="_blank" rel="noopener" data-i18n="officialSite"></a> ·
               <span lang="en">tickets needed, best booked ahead</span><span lang="it">biglietto necessario, meglio prenotare</span> · <span class="checked" data-i18n="checked"></span>
@@ -607,8 +834,8 @@
           </div>
         </section>
 
-        <section class="page" data-kind="stop" id="st-katharine-docks" data-label="17" data-lat="51.5066" data-lng="-0.0726">
-          <header class="page-head"><span class="badge" aria-hidden="true">17</span><div><h2>St Katharine Docks</h2><p class="step"></p></div></header>
+        <section class="page" data-kind="stop" data-end="docks" id="st-katharine-docks" data-tags="views" data-lat="51.5066" data-lng="-0.0726">
+          <header class="page-head"><span class="badge" aria-hidden="true"></span><div><h2>St Katharine Docks</h2><p class="step"></p></div></header>
           <div class="page-body">
             <figure class="photo" data-photo="st-katharine-docks">
               <img src="images/st-katharine-docks.jpg" loading="lazy" width="1200" height="800" data-alt-en="Boats moored in the marina at St Katharine Docks" data-alt-it="Barche ormeggiate nel porticciolo di St Katharine Docks" />
@@ -624,8 +851,8 @@
           </div>
         </section>
 
-        <section class="page" data-kind="stop" id="dickens-inn" data-label="18" data-lat="51.50675" data-lng="-0.07022">
-          <header class="page-head"><span class="badge" aria-hidden="true">18</span><div><h2>The Dickens Inn</h2><p class="step"></p></div></header>
+        <section class="page" data-kind="stop" data-end="docks" id="dickens-inn" data-tags="food" data-lat="51.50675" data-lng="-0.07022">
+          <header class="page-head"><span class="badge" aria-hidden="true"></span><div><h2>The Dickens Inn</h2><p class="step"></p></div></header>
           <div class="page-body">
             <figure class="photo" data-photo="dickens-inn">
               <img src="images/dickens-inn.jpg" loading="lazy" width="1200" height="800" data-alt-en="The timber-fronted Dickens Inn with its balconies" data-alt-it="La facciata in legno del Dickens Inn con i suoi balconi" />
@@ -638,6 +865,16 @@
             <h3 data-i18n="lookFor"></h3>
             <p lang="en">A table on one of the balconies, overlooking the marina.</p>
             <p lang="it">Un tavolo su uno dei balconi, con vista sul porticciolo.</p>
+            <div class="tip" data-if="company:couple">
+              <h3 data-i18n="yourTip"></h3>
+              <p lang="en">Ask for a balcony table and stay for the sunset over the marina.</p>
+              <p lang="it">Chiedete un tavolo sul balcone e restate per il tramonto sul porticciolo.</p>
+            </div>
+            <div class="tip" data-if="company:group">
+              <h3 data-i18n="yourTip"></h3>
+              <p lang="en">More than six of you? Book a table ahead, especially at the weekend.</p>
+              <p lang="it">Siete più di sei? Prenotate un tavolo, soprattutto nel fine settimana.</p>
+            </div>
             <p class="practical">
               <a href="https://www.dickensinn.co.uk/" target="_blank" rel="noopener" data-i18n="officialSite"></a> ·
               <span class="checked" data-i18n="checked"></span>
@@ -645,7 +882,97 @@
           </div>
         </section>
 
-        <section class="page" data-kind="outro" id="home" data-lat="51.50675" data-lng="-0.07022">
+        <section class="page" data-kind="stop" data-end="shoreditch" id="spitalfields" data-tags="food history" data-lat="51.51959" data-lng="-0.07537">
+          <header class="page-head"><span class="badge" aria-hidden="true"></span><div><h2><span lang="en">Spitalfields Market</span><span lang="it">Il mercato di Spitalfields</span></h2><p class="step"></p></div></header>
+          <div class="page-body">
+            <p lang="en">
+              Traders have been selling here since 1638. The Victorian market hall was built in 1887 for fruit and vegetables. That market moved out to
+              Leyton in 1991, and now the stalls sell food, clothes and antiques. In the late 1600s thousands of Huguenots, Protestant refugees from
+              France, settled around here and made Spitalfields the centre of London's silk weaving.
+            </p>
+            <p lang="it">Qui si commercia dal 1638. Il mercato coperto vittoriano fu costruito nel 1887 per frutta e verdura. Quel mercato si è trasferito a Leyton nel 1991, e oggi le bancarelle vendono cibo, vestiti e oggetti d'antiquariato. Alla fine del Seicento migliaia di ugonotti, profughi protestanti dalla Francia, si stabilirono in questa zona e fecero di Spitalfields il centro della tessitura della seta a Londra.</p>
+            <h3 data-i18n="lookFor"></h3>
+            <p lang="en">
+              Fournier Street, beside the church, on the way to Brick Lane. Its Georgian houses still have the wide attic windows that gave the silk
+              weavers light to work by.
+            </p>
+            <p lang="it">Fournier Street, accanto alla chiesa, sulla strada per Brick Lane. Le sue case georgiane hanno ancora le ampie finestre in soffitta che davano luce ai tessitori di seta.</p>
+            <h3><span lang="en">On the way</span><span lang="it">Lungo la strada</span></h3>
+            <p lang="en">Middlesex Street, which you walk up from Aldgate, is Petticoat Lane. On Sunday mornings it's a clothes market, as it has been for centuries.</p>
+            <p lang="it">Middlesex Street, che percorri salendo da Aldgate, è Petticoat Lane. La domenica mattina è un mercato di vestiti, come da secoli.</p>
+            <div class="across">
+              <h3 data-i18n="across"></h3>
+              <ul>
+                <li data-name="Christ Church" data-lat="51.5191" data-lng="-0.07372">
+                  <strong>Christ Church Spitalfields</strong> <span lang="en">The white spire across Commercial Street. Nicholas Hawksmoor's church, finished in 1729.</span><span lang="it">Il campanile bianco dall'altra parte di Commercial Street. La chiesa di Nicholas Hawksmoor, completata nel 1729.</span>
+                </li>
+              </ul>
+            </div>
+            <p class="practical">
+              <a href="https://www.oldspitalfieldsmarket.com/" target="_blank" rel="noopener" data-i18n="officialSite"></a> ·
+              <span lang="en">open every day</span><span lang="it">aperto tutti i giorni</span>
+            </p>
+          </div>
+        </section>
+
+        <section class="page" data-kind="stop" data-end="shoreditch" id="brick-lane" data-tags="food street" data-lat="51.51945" data-lng="-0.07205">
+          <header class="page-head"><span class="badge" aria-hidden="true"></span><div><h2>Brick Lane</h2><p class="step"></p></div></header>
+          <div class="page-body">
+            <p lang="en">
+              The heart of London's Bangladeshi community, and famous since the 1970s for its curry houses. The street signs are in English and
+              Bengali. Each wave of newcomers to the East End has left its mark here. The mosque on the corner of Fournier Street was built in 1743 as
+              a church for the Huguenots, became a synagogue for Jewish immigrants in 1898, and has been a mosque since 1976.
+            </p>
+            <p lang="it">È il cuore della comunità bengalese di Londra, famosa dagli anni Settanta per i suoi ristoranti di curry. I cartelli stradali sono in inglese e in bengalese. Ogni ondata di nuovi arrivati nell'East End ha lasciato qui il suo segno. La moschea all'angolo con Fournier Street fu costruita nel 1743 come chiesa per gli ugonotti, diventò una sinagoga per gli immigrati ebrei nel 1898 ed è una moschea dal 1976.</p>
+            <h3 data-i18n="lookFor"></h3>
+            <p lang="en">
+              The sundial high on the mosque's wall, with the Latin motto "Umbra sumus", "we are shadows". Then walk north past the old Truman
+              Brewery to Beigel Bake, which is open 24 hours a day, and get a salt beef bagel.
+            </p>
+            <p lang="it">La meridiana in alto sul muro della moschea, con il motto latino «Umbra sumus», «siamo ombre». Poi prosegui verso nord oltre la vecchia Truman Brewery fino a Beigel Bake, aperto 24 ore su 24, e prendi un bagel al salt beef.</p>
+          </div>
+        </section>
+
+        <section class="page" data-kind="stop" data-end="shoreditch" id="shoreditch" data-tags="street food art" data-lat="51.5243" data-lng="-0.0769">
+          <header class="page-head"><span class="badge" aria-hidden="true"></span><div><h2>Shoreditch</h2><p class="step"></p></div></header>
+          <div class="page-body">
+            <p lang="en">
+              The end of the walk, and time for dinner. In the 1570s London's first purpose-built playhouses, the Theatre and the Curtain, opened here,
+              just outside the City, where its authorities couldn't close them down. Shakespeare's company played at the Theatre. In 1598 they took it
+              apart and carried its timbers across the river to build the Globe, which you passed this morning.
+            </p>
+            <p lang="it">La fine della passeggiata: è ora di cena. Negli anni Settanta del Cinquecento aprirono qui i primi teatri di Londra costruiti apposta, il Theatre e il Curtain, appena fuori dalla City, dove le sue autorità non potevano chiuderli. La compagnia di Shakespeare recitava al Theatre. Nel 1598 lo smontarono e portarono le travi dall'altra parte del fiume per costruire il Globe, davanti al quale sei passato stamattina.</p>
+            <h3 data-i18n="lookFor"></h3>
+            <p lang="en">Street art on almost every wall. And the old tube carriages on the roof of Village Underground, now used as artists' studios.</p>
+            <p lang="it">Street art su quasi ogni muro. E le vecchie carrozze della metropolitana sul tetto del Village Underground, oggi usate come studi d'artista.</p>
+            <h3><span lang="en">Dinner</span><span lang="it">Cena</span></h3>
+            <p lang="en">
+              Boxpark, a market built from shipping containers by the station, has lots of street-food stalls. For a sit-down dinner, try Redchurch
+              Street or go back down Brick Lane for a curry.
+            </p>
+            <p lang="it">Boxpark, un mercato fatto di container accanto alla stazione, ha tante bancarelle di street food. Per una cena seduti, prova Redchurch Street o torna giù per Brick Lane per un curry.</p>
+            <div class="tip" data-if="company:group">
+              <h3 data-i18n="yourTip"></h3>
+              <p lang="en">Boxpark is the easy answer for a group: everyone picks their own food and you all sit together.</p>
+              <p lang="it">Boxpark è la soluzione più semplice per un gruppo: ognuno sceglie da mangiare e vi sedete tutti insieme.</p>
+            </div>
+            <div class="tip" data-if="company:couple">
+              <h3 data-i18n="yourTip"></h3>
+              <p lang="en">For something cosier, try one of the small restaurants along Redchurch Street.</p>
+              <p lang="it">Per qualcosa di più intimo, provate uno dei piccoli ristoranti lungo Redchurch Street.</p>
+            </div>
+            <div class="across">
+              <h3 data-i18n="across"></h3>
+              <ul>
+                <li data-name="Village Underground" data-lat="51.52356" data-lng="-0.07863">
+                  <strong>Village Underground</strong> <span lang="en">Look up from Great Eastern Street to see the carriages.</span><span lang="it">Alza lo sguardo da Great Eastern Street per vedere le carrozze.</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section class="page" data-kind="outro" data-end="docks" id="home" data-lat="51.50675" data-lng="-0.07022">
           <header class="page-head">
             <span class="badge" aria-hidden="true">✓</span>
             <div><h2><span lang="en">Getting home</span><span lang="it">Tornare a casa</span></h2></div>
@@ -663,6 +990,28 @@
             </ul>
             <p lang="en">Or take an Uber Boat (Thames Clippers) from Tower Pier, beside the Tower, and see the walk again from the water.</p>
             <p lang="it">Oppure prendi un Uber Boat (Thames Clippers) dal Tower Pier, accanto alla Torre, e rivedi la passeggiata dall'acqua.</p>
+          </div>
+        </section>
+
+        <section class="page" data-kind="outro" data-end="shoreditch" id="home-shoreditch" data-lat="51.5243" data-lng="-0.0769">
+          <header class="page-head">
+            <span class="badge" aria-hidden="true">✓</span>
+            <div><h2><span lang="en">Getting home</span><span lang="it">Tornare a casa</span></h2></div>
+          </header>
+          <div class="page-body">
+            <p lang="en">Three stations are within a short walk.</p>
+            <p lang="it">Ci sono tre stazioni a pochi passi.</p>
+            <ul class="stations">
+              <li data-name="Shoreditch High Street" data-lat="51.52325" data-lng="-0.07487">
+                <strong>Shoreditch High Street</strong> <span lang="en">London Overground, right by Boxpark.</span><span lang="it">London Overground, proprio accanto a Boxpark.</span>
+              </li>
+              <li data-name="Liverpool Street" data-lat="51.51768" data-lng="-0.08252">
+                <strong>Liverpool Street</strong> <span lang="en">Central, Elizabeth, Circle, Hammersmith &amp; City and Metropolitan lines.</span><span lang="it">Linee Central, Elizabeth, Circle, Hammersmith &amp; City e Metropolitan.</span>
+              </li>
+              <li data-name="Old Street" data-lat="51.52563" data-lng="-0.08761">
+                <strong>Old Street</strong> <span lang="en">Northern line.</span><span lang="it">Linea Northern della metropolitana.</span>
+              </li>
+            </ul>
           </div>
         </section>
       </div>

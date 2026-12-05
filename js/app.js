@@ -1,9 +1,9 @@
 import { t, getLang, setLang, initialLang, applyI18n, formatDistance, formatElapsed, formatHours } from "./i18n.js";
-import { loadRoute, nearestIndex } from "./route.js";
+import { fetchRoute, buildRoute, nearestIndex, haversine } from "./route.js";
+import { WALKS, INTERESTS, START_TIMES, nearChangingOfTheGuard, walkFor, walkMinutes, metresPerMinute, DWELL_MIN, LUNCH_MIN } from "./walks.js";
+import { createQuiz, pints } from "./quiz.js";
+import { SIDEKICK_ICONS, sidekickSvg } from "./sidekicks.js";
 
-const WALK_M_PER_MIN = 4000 / 60;
-const DWELL_MIN = 5;
-const LUNCH_MIN = 60;
 const LUNCH_STOP = "borough-market";
 const RED = "#c8312b";
 
@@ -25,9 +25,73 @@ const store = {
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const wide = matchMedia("(min-width: 900px)");
 
+// ---------- which walk ----------
+// The walk is one start, the shared middle and one ending. Anything marked data-start="…" or
+// data-end="…" belongs only to that start or ending; everything else is in every walk.
+// The choice comes from ?start=…&end=…, then from the last visit, then the first option.
+
+const CHOICES = { start: [...new Set(WALKS.map((w) => w.start))], end: [...new Set(WALKS.map((w) => w.end))] };
+const params = new URLSearchParams(location.search);
+// Nothing in the link and nothing remembered: a first visit, so the quiz opens.
+const firstVisit = !params.has("start") && !params.has("end") && store.get("walk.start") === null;
+// What they told the quiz, if they took it: see QUESTIONS in quiz.js.
+const profile = (() => {
+  try {
+    return JSON.parse(store.get("walk.profile")) ?? {};
+  } catch {
+    return {};
+  }
+})();
+const interests = new Set((profile.interests ?? []).filter((i) => INTERESTS[i]));
+const walkSpeed = metresPerMinute(profile.pace);
+const startClock = START_TIMES[profile.startAt]; // minutes after midnight, or undefined without an answer
+
+// Every stop in every walk, read before the parts not taken are removed. The quiz uses it.
+const textIn = (el, lang) => el.querySelector(`[lang="${lang}"]`)?.textContent ?? el.textContent.trim();
+const allStops = [...document.querySelectorAll('.page[data-kind="stop"]')].map((el) => ({
+  start: el.dataset.start,
+  end: el.dataset.end,
+  tags: (el.dataset.tags ?? "").split(/\s+/).filter(Boolean),
+  title: { en: textIn(el.querySelector("h2"), "en"), it: textIn(el.querySelector("h2"), "it") },
+}));
+const stopsOf = (w) => allStops.filter((s) => (!s.start || s.start === w.start) && (!s.end || s.end === w.end));
+
+const walk = {};
+for (const [part, options] of Object.entries(CHOICES)) {
+  const pick = [params.get(part), store.get(`walk.${part}`)].find((v) => options.includes(v)) ?? options[0];
+  walk[part] = pick;
+  store.set(`walk.${part}`, pick);
+  for (const el of document.querySelectorAll(`[data-${part}]`)) if (el.dataset[part] !== pick) el.remove();
+}
+const named = walkFor(walk);
+
 const guide = document.getElementById("guide");
 const sheetScroll = guide.querySelector(".sheet-scroll");
 const pages = [...guide.querySelectorAll(".page")];
+
+// Stops are numbered from 0 in walk order; a detour takes the number of the stop before it plus "a".
+{
+  let n = -1;
+  for (const page of pages) {
+    const kind = page.dataset.kind;
+    if (kind !== "stop" && kind !== "detour") continue;
+    if (kind === "stop") n++;
+    page.dataset.label = kind === "stop" ? String(n) : `${n}a`;
+    page.querySelector(".badge").textContent = page.dataset.label;
+  }
+}
+// Stops matching the interests they've switched on (in the quiz or on the map key) get a coloured ring
+// on their pin and a "For you" line under the title. In INTERESTS order, so colours always sit in the same order on pins, cards and the legend.
+const picksOf = (page) => {
+  const tags = (page.dataset.tags ?? "").split(/\s+/);
+  return Object.keys(INTERESTS).filter((tag) => interests.has(tag) && tags.includes(tag));
+};
+// One colour, or equal slices of each colour round the pin.
+const ringOf = (tags) =>
+  tags.length === 1
+    ? INTERESTS[tags[0]].color
+    : `conic-gradient(${tags.map((tag, i) => `${INTERESTS[tag].color} ${(i * 100) / tags.length}% ${((i + 1) * 100) / tags.length}%`).join(", ")})`;
+const dotsOf = (tags) => tags.map((tag) => `<span class="interest"><i style="background:${INTERESTS[tag].color}"></i>${INTERESTS[tag][getLang()]}</span>`).join("");
 const prevBtn = guide.querySelector(".nav-prev");
 const nextBtn = guide.querySelector(".nav-next");
 const handle = guide.querySelector(".handle");
@@ -62,7 +126,8 @@ const syncZoomClass = () => map.getContainer().classList.toggle("zoomed-out", ma
 map.on("zoomend", syncZoomClass);
 syncZoomClass();
 
-const route = await loadRoute("data/route.geojson");
+const routeData = await fetchRoute("data/route.geojson");
+const route = buildRoute(routeData, walk);
 
 L.polyline(route.main, { color: RED, weight: 4, opacity: 0.28, interactive: false }).addTo(map);
 const walkedLine = L.polyline([], { color: RED, weight: 5, opacity: 0.95, interactive: false }).addTo(map);
@@ -90,31 +155,52 @@ for (const page of pages) {
   if (kind === "stop") {
     const idx = nearestIndex(route.main, at, mainIdx);
     const dist = prevStop ? route.mainCum[idx] - route.mainCum[prevStop.idx] : 0;
-    const elapsed = route.mainCum[idx] / WALK_M_PER_MIN + DWELL_MIN * stopsPassed + (lunchTaken ? LUNCH_MIN : 0);
-    page._walk = { idx, dist, minutes: dist / WALK_M_PER_MIN, elapsed, first: !prevStop };
+    const elapsed = route.mainCum[idx] / walkSpeed + DWELL_MIN * stopsPassed + (lunchTaken ? LUNCH_MIN : 0);
+    page._walk = { idx, dist, minutes: dist / walkSpeed, elapsed, first: !prevStop };
     mainIdx = idx;
     if (prevStop) stopsPassed++;
     if (page.id === LUNCH_STOP) lunchTaken = true;
     prevStop = page._walk;
   } else if (kind === "detour") {
     const dist = route.detourLength * 2;
-    page._walk = { idx: prevStop.idx, dist, minutes: dist / WALK_M_PER_MIN, detour: true };
+    page._walk = { idx: prevStop.idx, dist, minutes: dist / walkSpeed, detour: true };
   }
 }
 
-const totalMinutes = route.mainCum.at(-1) / WALK_M_PER_MIN + DWELL_MIN * stopsPassed + LUNCH_MIN;
+const totalMinutes = walkMinutes(route.mainCum.at(-1), stopsPassed + 1, profile.pace);
+
+// ---------- tips for their answers ----------
+// A tip marked data-if="question:answer" shows only for that answer. "guard" is worked out from the
+// timings: reaching the Palace around 11:00, when the Changing of the Guard starts.
+const flags = new Set(["company", "lunch", "rain", "sidekick"].filter((q) => profile[q]).map((q) => `${q}:${profile[q]}`));
+const palace = document.getElementById("buckingham-palace");
+if (startClock !== undefined && palace?._walk && nearChangingOfTheGuard(startClock + palace._walk.elapsed)) flags.add("guard");
+for (const el of document.querySelectorAll("[data-if]")) {
+  if (!el.dataset.if.split(/\s+/).some((flag) => flags.has(flag))) el.remove();
+}
+if (profile.company) document.body.dataset.company = profile.company;
+
+// "12:40", rounded to five minutes, for a time this many minutes after they set off.
+function clock(minutes) {
+  const m = Math.round((startClock + minutes) / 5) * 5;
+  return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`;
+}
 
 function renderSteps() {
   for (const page of pages) {
     const w = page._walk;
     const step = page.querySelector(".step");
     if (!w || !step) continue;
-    if (w.first) step.textContent = t("start");
+    if (w.first) step.textContent = startClock === undefined ? t("start") : `${t("start")} · ${clock(0)}`;
     else if (w.detour) step.textContent = `${t("detour")} · +${Math.round(w.minutes + DWELL_MIN)} min · ${formatDistance(w.dist)} ${t("thereAndBack")}`;
-    else step.textContent = `+${Math.round(w.minutes)} min · ${formatDistance(w.dist)} · ${formatElapsed(w.elapsed)} ${t("elapsed")}`;
+    else {
+      const when = startClock === undefined ? `${formatElapsed(w.elapsed)} ${t("elapsed")}` : t("around", { time: clock(w.elapsed) });
+      step.textContent = `+${Math.round(w.minutes)} min · ${formatDistance(w.dist)} · ${when}`;
+    }
   }
   for (const el of document.querySelectorAll('[data-fill="distance"]')) el.textContent = formatDistance(route.mainCum.at(-1));
-  for (const el of document.querySelectorAll('[data-fill="duration"]')) el.textContent = t("aboutHours", { h: formatHours(totalMinutes) });
+  const done = startClock === undefined ? "" : ` · ${t("doneAround", { time: clock(totalMinutes) })}`;
+  for (const el of document.querySelectorAll('[data-fill="duration"]')) el.textContent = t("aboutHours", { h: formatHours(totalMinutes) }) + done;
 }
 
 // ---------- markers ----------
@@ -133,6 +219,81 @@ for (const [i, page] of pages.entries()) {
   }).addTo(map);
   marker.on("click", () => goTo(i));
   markers.set(i, marker);
+}
+
+// ---------- interests: rings, "For you" lines and the map key ----------
+// The map key lists every interest as a switch, so anyone can turn them on and off at any time; the quiz
+// only sets where they start. It folds to a button showing the dots of those switched on: folded at first
+// on a phone and open on a wide screen, then as they last left it.
+
+let legendOpen = store.get("walk.legend") ? store.get("walk.legend") === "open" : wide.matches;
+const legend = L.control({ position: "topright" });
+legend.onAdd = () => {
+  const el = L.DomUtil.create("div", "map-legend");
+  L.DomEvent.disableClickPropagation(el);
+  el.addEventListener("click", (e) => {
+    const tag = e.target.closest(".legend-item")?.dataset.interest;
+    if (e.target.closest(".legend-toggle")) {
+      legendOpen = !legendOpen;
+      store.set("walk.legend", legendOpen ? "open" : "closed");
+    } else {
+      if (!tag) return;
+      if (interests.has(tag)) interests.delete(tag);
+      else interests.add(tag);
+      profile.interests = Object.keys(INTERESTS).filter((i) => interests.has(i));
+      store.set("walk.profile", JSON.stringify(profile));
+    }
+    applyInterests();
+    // The key is redrawn, so put focus back on whatever was pressed.
+    el.querySelector(tag ? `[data-interest="${tag}"]` : ".legend-toggle")?.focus();
+  });
+  return el;
+};
+legend.addTo(map);
+const legendEl = legend.getContainer();
+
+function applyInterests() {
+  for (const [i, page] of pages.entries()) {
+    const picks = picksOf(page);
+    const head = page.querySelector(".page-head h2");
+    let chip = page.querySelector(".for-you");
+    if (picks.length && head && !chip) head.after((chip = Object.assign(document.createElement("p"), { className: "for-you" })));
+    if (!picks.length) chip?.remove();
+    else if (chip) chip.innerHTML = `★ ${t("forYou")} · ${dotsOf(picks)}`;
+
+    const pin = markers.get(i)?.getElement();
+    if (!pin) continue;
+    pin.classList.toggle("pin-pick", picks.length > 0);
+    if (picks.length) {
+      pin.style.setProperty("--ring", ringOf(picks));
+      pin.dataset.picks = picks.join(" ");
+    } else {
+      pin.style.removeProperty("--ring");
+      delete pin.dataset.picks;
+    }
+  }
+  renderLegend();
+}
+
+function renderLegend() {
+  const on = Object.keys(INTERESTS).filter((tag) => interests.has(tag));
+  const dots = on.map((tag) => `<i style="background:${INTERESTS[tag].color}"></i>`).join("");
+  const items = Object.entries(INTERESTS)
+    .map(
+      ([tag, it]) => `
+      <button type="button" class="legend-item" data-interest="${tag}" aria-pressed="${interests.has(tag)}" style="--c:${it.color}">
+        <i></i>${it[getLang()]}
+      </button>`,
+    )
+    .join("");
+  legendEl.classList.toggle("open", legendOpen);
+  legendEl.innerHTML = `
+    <button type="button" class="legend-toggle" aria-expanded="${legendOpen}" aria-controls="legend-items">
+      <strong>★ ${t("forYou")}</strong><span class="legend-dots" aria-hidden="true">${dots}</span><span class="legend-caret" aria-hidden="true">▾</span>
+    </button>
+    <div class="legend-items" id="legend-items"${legendOpen ? "" : " hidden"}>
+      <p class="legend-hint">${t("legendHint")}</p>${items}
+    </div>`;
 }
 
 function labelMarkers() {
@@ -237,7 +398,7 @@ prevBtn.addEventListener("click", () => goTo(state.index - 1));
 nextBtn.addEventListener("click", () => goTo(state.index + 1));
 
 document.addEventListener("keydown", (e) => {
-  if (state.layout !== "sheet" || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (state.layout !== "sheet" || quiz.isOpen || e.altKey || e.ctrlKey || e.metaKey) return;
   if (e.target.closest?.("input, textarea, #map")) return;
   if (e.key === "ArrowRight") goTo(state.index + 1);
   else if (e.key === "ArrowLeft") goTo(state.index - 1);
@@ -342,8 +503,80 @@ wide.addEventListener("change", () => {
 
 // ---------- language ----------
 
+// ---------- the four walks: picker, intro header and quiz ----------
+
+const lengthOf = (w) => buildRoute(routeData, w).mainCum.at(-1);
+const minutesOf = (w, pace = profile.pace) => walkMinutes(lengthOf(w), stopsOf(w).length, pace);
+const pintsLabel = (w) => t("pintsLabel", { n: w.level });
+
+// The walk menu in the top bar: the four walks and the quiz.
+const picker = document.querySelector(".walk-picker");
+const walkButton = document.getElementById("walk-button");
+const walkMenu = document.getElementById("walk-menu");
+function setMenu(open) {
+  walkMenu.hidden = !open;
+  walkButton.setAttribute("aria-expanded", String(open));
+}
+walkButton.addEventListener("click", () => setMenu(walkMenu.hidden));
+document.addEventListener("click", (e) => {
+  if (!walkMenu.hidden && !e.target.closest(".walk-switch")) setMenu(false);
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape" || walkMenu.hidden) return;
+  setMenu(false);
+  walkButton.focus();
+});
+function renderWalks() {
+  picker.innerHTML = WALKS.map(
+    (w) => `
+    <a class="walk-tile" href="?start=${w.start}&end=${w.end}" data-walk="${w.id}"${w === named ? ' aria-current="true"' : ""}>
+      <span class="tile-name">${w.name}</span>
+      ${pints(w.level, pintsLabel(w))}
+      <span class="tile-meta">${formatDistance(lengthOf(w))} · ${formatHours(minutesOf(w))} h</span>
+      <span class="tile-route">${w.route}</span>
+    </a>`,
+  ).join("");
+  walkButton.querySelector(".wb-name").textContent = named.name;
+  walkButton.querySelector(".wb-pints").innerHTML = pints(named.level, pintsLabel(named));
+  walkButton.setAttribute("aria-label", `${t("chooseWalk")}: ${named.name}, ${pintsLabel(named)}`);
+  const intro = document.getElementById("intro");
+  intro.querySelector("h2").textContent = named.name;
+  intro.querySelector(".intro-pints").innerHTML = pints(named.level, pintsLabel(named));
+  applyInterests();
+}
+
+const quiz = createQuiz({
+  getLang,
+  reduceMotion,
+  stats: (w, answers) => `${formatDistance(lengthOf(w))} · ${t("aboutHours", { h: formatHours(minutesOf(w, answers.pace)) })}`,
+  // Up to five stops, taking one for each interest in turn so one interest can't fill the list,
+  // then shown in walk order.
+  picksFor: (w, likes) => {
+    const stops = stopsOf(w);
+    const queues = likes.map((tag) => stops.filter((s) => s.tags.includes(tag)));
+    const picked = new Set();
+    while (picked.size < 5 && queues.some((q) => q.length)) {
+      for (const q of queues) {
+        while (q.length && picked.has(q[0])) q.shift();
+        if (q.length && picked.size < 5) picked.add(q.shift());
+      }
+    }
+    return stops.filter((s) => picked.has(s)).map((s) => s.title[getLang()]);
+  },
+  onChoose: (w, answers) => {
+    store.set("walk.profile", JSON.stringify(answers));
+    location.href = `?start=${w.start}&end=${w.end}`;
+  },
+});
+document.querySelector(".quiz-launch").addEventListener("click", () => {
+  setMenu(false);
+  quiz.open();
+});
+
 function renderLang() {
   applyI18n();
+  renderWalks();
+  quiz.refresh();
   langBtn.textContent = t("langButton");
   renderSteps();
   labelMarkers();
@@ -359,6 +592,18 @@ langBtn.addEventListener("click", () => {
 let watchId = null;
 let gpsDot = null;
 let gpsRing = null;
+
+// "You are here": the sidekick they picked in the quiz, or a plain blue dot.
+function youAreHere(at) {
+  const sidekick = SIDEKICK_ICONS[profile.sidekick] ? profile.sidekick : null;
+  if (!sidekick) return L.circleMarker(at, { radius: 7, color: "#fff", weight: 2, fillColor: "#1a73e8", fillOpacity: 1, interactive: false });
+  return L.marker(at, {
+    icon: L.divIcon({ className: `me-marker sidekick-${sidekick}`, html: sidekickSvg(sidekick), iconSize: [40, 40] }),
+    interactive: false,
+    keyboard: false,
+    zIndexOffset: 2000,
+  });
+}
 
 function toast(msg) {
   toastEl.textContent = msg;
@@ -390,7 +635,7 @@ gpsBtn.addEventListener("click", () => {
       const at = [coords.latitude, coords.longitude];
       if (!gpsDot) {
         gpsRing = L.circle(at, { radius: coords.accuracy, color: "#1a73e8", weight: 1, fillOpacity: 0.1, interactive: false }).addTo(map);
-        gpsDot = L.circleMarker(at, { radius: 7, color: "#fff", weight: 2, fillColor: "#1a73e8", fillOpacity: 1, interactive: false }).addTo(map);
+        gpsDot = youAreHere(at).addTo(map);
       } else {
         gpsDot.setLatLng(at);
         gpsRing.setLatLng(at).setRadius(coords.accuracy);
@@ -449,6 +694,7 @@ setLayout(store.get("walk.layout") ?? "sheet");
 const fromHash = pages.findIndex((p) => `#${p.id}` === location.hash);
 goTo(fromHash >= 0 ? fromHash : 0, { force: true });
 document.body.classList.add("ready");
+if (firstVisit) quiz.open();
 
 // Read-only handle for the Playwright tests.
 window.theWalk = {
@@ -461,6 +707,22 @@ window.theWalk = {
   get pageIds() {
     return pages.map((p) => p.id);
   },
+  get walk() {
+    return { ...walk, name: named.name };
+  },
+  toggleInterest: (tag) => legendEl.querySelector(`[data-interest="${tag}"]`)?.click(),
+  get profile() {
+    return { ...profile };
+  },
+  get quizOpen() {
+    return quiz.isOpen;
+  },
+  // Where each stop sits on the line: its index, and how far its pin is from the line in metres.
+  stops: () =>
+    pages
+      .filter((p) => p._walk && !p._walk.detour)
+      .map((p) => ({ id: p.id, label: p.dataset.label, idx: p._walk.idx, offLine: Math.round(haversine(route.main[p._walk.idx], latLngOf(p))) })),
+  routeGaps: () => route.main.slice(1).filter((pt, i) => haversine(route.main[i], pt) > 200).length,
   walkedPoints: () => walkedLine.getLatLngs().length,
   center: () => map.getCenter(),
   goTo: (i) => goTo(i),

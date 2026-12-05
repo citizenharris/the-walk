@@ -40,28 +40,28 @@ The real walking path, generated once with the OSRM foot profile (routing.openst
 river and stored as `data/route.geojson`. Leake Street is a dotted detour spur off the main line. Gabriel's Wharf is
 left out.
 
-| # | Stop | Notes on the card |
-|---|------|-------------------|
-| 0 | Start: Vauxhall | MI6 building, Tate Britain across the river |
-| 1 | Covid Memorial Wall | Lambeth Palace, passed just before |
-| 2 | Big Ben & Parliament | Photo from Westminster Bridge |
-| 3 | London Eye | |
-| 3a | Leake Street (detour) | |
-| 4 | Southbank Centre markets | Cleopatra's Needle and Somerset House across the river |
-| 5 | Tate Modern | |
-| 6 | Millennium Bridge & St Paul's | Step-free note |
-| 7 | Shakespeare's Globe | |
-| 8 | Golden Hinde | |
-| 9 | Southwark Cathedral | |
-| 10 | Borough Market (lunch) | Opening hours on the card |
-| 11 | London Bridge | The Monument across the river |
-| 12 | Hay's Galleria | Custom House across the river |
-| 13 | HMS Belfast | |
-| 14 | View of the City | The Gherkin, the Walkie-Talkie and the other towers |
-| 15 | Tower Bridge | Glass floor (ticketed), step-free note |
-| 16 | Tower of London | |
-| 17 | St Katharine Docks | |
-| 18 | Dickens Inn | Getting home |
+| #   | Stop                          | Notes on the card                                      |
+| --- | ----------------------------- | ------------------------------------------------------ |
+| 0   | Start: Vauxhall               | MI6 building, Tate Britain across the river            |
+| 1   | Covid Memorial Wall           | Lambeth Palace, passed just before                     |
+| 2   | Big Ben & Parliament          | Photo from Westminster Bridge                          |
+| 3   | London Eye                    |                                                        |
+| 3a  | Leake Street (detour)         |                                                        |
+| 4   | Southbank Centre markets      | Cleopatra's Needle and Somerset House across the river |
+| 5   | Tate Modern                   |                                                        |
+| 6   | Millennium Bridge & St Paul's | Step-free note                                         |
+| 7   | Shakespeare's Globe           |                                                        |
+| 8   | Golden Hinde                  |                                                        |
+| 9   | Southwark Cathedral           |                                                        |
+| 10  | Borough Market (lunch)        | Opening hours on the card                              |
+| 11  | London Bridge                 | The Monument across the river                          |
+| 12  | Hay's Galleria                | Custom House across the river                          |
+| 13  | HMS Belfast                   |                                                        |
+| 14  | View of the City              | The Gherkin, the Walkie-Talkie and the other towers    |
+| 15  | Tower Bridge                  | Glass floor (ticketed), step-free note                 |
+| 16  | Tower of London               |                                                        |
+| 17  | St Katharine Docks            |                                                        |
+| 18  | Dickens Inn                   | Getting home                                           |
 
 "Look across" notes show a dashed sightline on the map from the stop to the sight.
 
